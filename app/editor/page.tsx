@@ -34,10 +34,7 @@ export default function EditorPage() {
     setActivePageId(newPage.id);
   }
 
-  function addElement(
-    panelId: string,
-    type: "scene" | "action" | "dialogue" | "sfx"
-  ) {
+  function addElement(panelId: string, type: "action" | "dialogue" | "sfx") {
     setScript((prev) => ({
       ...prev,
       pages: prev.pages.map((page) =>
@@ -50,16 +47,16 @@ export default function EditorPage() {
                       ...panel,
                       elements: [
                         ...panel.elements,
-                        type === "dialogue"
+                        type === "action"
+                          ? { type: "action", text: "" }
+                          : type === "dialogue"
                           ? {
                               type: "dialogue",
                               character: "Personagem",
-                              text: "Digite o diálogo...",
+                              note: "",
+                              text: "",
                             }
-                          : {
-                              type,
-                              text: "Digite o texto...",
-                            },
+                          : { type: "sfx", text: "" },
                       ],
                     }
                   : panel
@@ -70,52 +67,61 @@ export default function EditorPage() {
     }));
   }
 
-  function updateElementText(panelId: string, elementIndex: number, newText: string) {
-    setScript(prev => ({
+  function updateElementText(
+    panelId: string,
+    elementIndex: number,
+    newText: string
+  ) {
+    setScript((prev) => ({
       ...prev,
-      pages: prev.pages.map( page => 
+      pages: prev.pages.map((page) =>
         page.id === activePageId
-        ? {
-          ...page,
-          panels: page.panels.map( panel => 
-            panel.id === panelId 
-            ? {
-              ...panel,
-              elements: panel.elements.map( (el, idx) => 
-                idx === elementIndex ? {...el, text: newText} : el
+          ? {
+              ...page,
+              panels: page.panels.map((panel) =>
+                panel.id === panelId
+                  ? {
+                      ...panel,
+                      elements: panel.elements.map((el, idx) =>
+                        idx === elementIndex ? { ...el, text: newText } : el
+                      ),
+                    }
+                  : panel
               ),
             }
-            : panel
-          )
-        }
-        : page
-      )
-    }))
+          : page
+      ),
+    }));
   }
 
-  function updateDialogueCharacter(panelId: string, elementIndex: number, newName: string) {
-    setScript( (prev) => ({
-      ...prev,
-      pages: prev.pages.map( (page) => 
+function updateDialogue(
+  panelId: string,
+  elementIndex: number,
+  updates: Partial<{ character: string; note: string; text: string }>
+) {
+  setScript((prev) => ({
+    ...prev,
+    pages: prev.pages.map((page) =>
       page.id === activePageId
-      ? {
-        ...page,
-        panels: page.panels.map( (panel) => 
-          panel.id === panelId
-          ? {
-            ...panel,
-            elements: panel.elements.map( (el, idx) => 
-              idx === elementIndex
-              ? {
-                ...el, character: newName
-              } : el
-            )
-          }: panel
-        )
-      } : page
-    )
-    }))
-  }
+        ? {
+            ...page,
+            panels: page.panels.map((panel) =>
+              panel.id === panelId
+                ? {
+                    ...panel,
+                    elements: panel.elements.map((el, idx) =>
+                      idx === elementIndex
+                        ? { ...el, ...updates } // ⚡ atualiza só as partes modificadas
+                        : el
+                    ),
+                  }
+                : panel
+            ),
+          }
+        : page
+    ),
+  }));
+}
 
   const activePage = script.pages.find((p) => p.id == activePageId);
 
@@ -194,87 +200,88 @@ export default function EditorPage() {
                   className="p-4 border border-gray-300 bg-white rounded"
                 >
                   <h3 className="text-xl font-bold">Quadro {panel.number}</h3>
-                    {/* Botões para adicionar elementos */}
-                    <div className="flex gap-2 mb-4">
-                        <button
-                            onClick={() => addElement(panel.id, "scene")}
-                            className="px-3 py-1 bg-black text-white rounded text-sm"
-                        >
-                            + Cena
-                        </button>
+                  {/* Botões para adicionar elementos */}
+                  <div className="flex gap-2 mb-4">
+                    <button
+                      onClick={() => addElement(panel.id, "action")}
+                      className="px-3 py-1 bg-black text-white rounded text-sm"
+                    >
+                      + Ação
+                    </button>
 
-                         <button
-                            onClick={() => addElement(panel.id, "action")}
-                            className="px-3 py-1 bg-black text-white rounded text-sm"
-                        >
-                            + Ação
-                        </button>
+                    <button
+                      onClick={() => addElement(panel.id, "dialogue")}
+                      className="px-3 py-1 bg-black text-white rounded text-sm"
+                    >
+                      + Diálogo
+                    </button>
 
-                        <button
-                            onClick={() => addElement(panel.id, "dialogue")}
-                            className="px-3 py-1 bg-black text-white rounded text-sm"
-                        >
-                            + Diálogo
-                        </button>   
+                    <button
+                      onClick={() => addElement(panel.id, "sfx")}
+                      className="px-3 py-1 bg-black text-white rounded text-sm"
+                    >
+                      + SFX
+                    </button>
+                  </div>
 
-                        <button
-                            onClick={() => addElement(panel.id, "sfx")}
-                            className="px-3 py-1 bg-black text-white rounded text-sm"
-                        >
-                            + SFX
-                        </button>
+                  {/* Aqui vamos renderizar os elementos */}
+                  <div className="space-y-3">
+                    {panel.elements.map((el, index) => (
+                      <div
+                        key={index}
+                        className="p-3 border border-gray-200 bg-[#f8f8f8] rounded"
+                      >
+                        {el.type === "action" && (
+                          <>
+                            <p className="font-bold text-gray-600 uppercase">
+                              [AÇÂO]
+                            </p>
+                            <EditableElement
+                              text={el.text}
+                              onChange={(newText) =>
+                                updateElementText(panel.id, index, newText)
+                              }
+                            />
+                          </>
+                        )}
 
-                    </div>
+                        {el.type === "dialogue" && (
+                          <DialogueElement
+                            character={el.character}
+                            role={el.note}
+                            text={el.text}
 
-                    {/* Aqui vamos renderizar os elementos */}
-                    <div className="space-y-3">
-                        {panel.elements.map( (el, index) => (
-                            <div key={index} className="p-3 border border-gray-200 bg-[#f8f8f8] rounded">
-                                {el.type === "scene" && (
-                                    <>
-                                        <p className="font-bold text-gray-600 uppercase">[CENA]</p>
-                                        <EditableElement
-                                           text = {el.text}
-                                           onChange={ (newText) => updateElementText(panel.id, index, newText) }
-                                        />
-                                    </>
-                                )}
+                            onCharacterChange={(value) => 
+                              updateDialogue(panel.id, index, {character:value})
+                            }
 
-                                  {el.type === "action" && (
-                                    <>
-                                        <p className="font-bold text-gray-600 uppercase">[AÇÂO]</p>
-                                        <EditableElement
-                                           text = {el.text}
-                                           onChange={ (newText) => updateElementText(panel.id, index, newText) }
-                                        />
-                                    </>
-                                )}
+                            onRoleChange={(value) => 
+                              updateDialogue(panel.id, index, {note: value})
+                            }
 
-                                  {el.type === "dialogue" && (
-                                    <DialogueElement 
-                                      character= {el.character}
-                                      text= {el.text}
-                                      onCharacterChange={(newName) => 
-                                        updateDialogueCharacter(panel.id, index, newName)
-                                      }
-                                      onTextChange={(newText) => 
-                                        updateElementText(panel.id, index, newText)
-                                      }
-                                    />
-                                )}
-                                  {el.type === "sfx" && (
-                                    <>
-                                        <p className="font-bold text-gray-600 uppercase">[SFX]</p>
-                                        <EditableElement
-                                           text = {el.text}
-                                           onChange={ (newText) => updateElementText(panel.id, index, newText) }
-                                        />
-                                    </>
-                                )}
+                            onTextChange={(value) => 
+                              updateDialogue(panel.id, index, {text:value})
+                            }
 
-                            </div>
-                        ))}
-                    </div>
+                            />
+                        )}
+
+                        {el.type === "sfx" && (
+                          <>
+                            <p className="font-bold text-gray-600 uppercase">
+                              [SFX]
+                            </p>
+                            <EditableElement
+                              text={el.text}
+                              onChange={(newText) =>
+                                updateElementText(panel.id, index, newText)
+                              }
+                            />
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
 

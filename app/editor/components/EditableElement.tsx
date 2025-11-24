@@ -20,7 +20,7 @@ export default function EditableElement( {text, onChange}: EditableElementProps)
         editorProps: {
             attributes : {
                 class:
-                "min-h-[80px] w-full p-2 border border-gray-300 rounded outline-none", 
+                "min-h-[36px] w-full p-2 border border-transparent rounded outline-none bg-transparent", 
             }
         }
     });

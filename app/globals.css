@@ -24,3 +24,20 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* inputs do editor */
+input {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* deixar o tiptap content com um line-height limpo */
+.prose {
+  line-height: 1.45;
+}
+

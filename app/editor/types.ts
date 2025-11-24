@@ -16,12 +16,7 @@ export interface Panel {
     elements: PanelElement[];
 }
 
-export type PanelElement = ActionElement | SceneElement | DialogueElement | SfxElement;
-
-export interface SceneElement {
-    type : "scene";
-    text: string;
-}
+export type PanelElement = ActionElement  | DialogueElement | SfxElement;
 
 export interface ActionElement {
     type: "action";
@@ -32,6 +27,7 @@ export interface ActionElement {
 export interface DialogueElement {
     type: "dialogue";
     character: string;
+    note: string;
     text: string;
 }
 
