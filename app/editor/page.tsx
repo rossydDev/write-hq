@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Script, Page } from "./types";
 import { type } from "os";
 import { text } from "stream/consumers";
+import EditableElement from "./components/EditableElement";
+import DialogueElement from "./components/DialogueElement";
 
 export default function EditorPage() {
   //Estado global do roteiro
@@ -66,6 +68,53 @@ export default function EditorPage() {
           : page
       ),
     }));
+  }
+
+  function updateElementText(panelId: string, elementIndex: number, newText: string) {
+    setScript(prev => ({
+      ...prev,
+      pages: prev.pages.map( page => 
+        page.id === activePageId
+        ? {
+          ...page,
+          panels: page.panels.map( panel => 
+            panel.id === panelId 
+            ? {
+              ...panel,
+              elements: panel.elements.map( (el, idx) => 
+                idx === elementIndex ? {...el, text: newText} : el
+              ),
+            }
+            : panel
+          )
+        }
+        : page
+      )
+    }))
+  }
+
+  function updateDialogueCharacter(panelId: string, elementIndex: number, newName: string) {
+    setScript( (prev) => ({
+      ...prev,
+      pages: prev.pages.map( (page) => 
+      page.id === activePageId
+      ? {
+        ...page,
+        panels: page.panels.map( (panel) => 
+          panel.id === panelId
+          ? {
+            ...panel,
+            elements: panel.elements.map( (el, idx) => 
+              idx === elementIndex
+              ? {
+                ...el, character: newName
+              } : el
+            )
+          }: panel
+        )
+      } : page
+    )
+    }))
   }
 
   const activePage = script.pages.find((p) => p.id == activePageId);
@@ -184,29 +233,42 @@ export default function EditorPage() {
                                 {el.type === "scene" && (
                                     <>
                                         <p className="font-bold text-gray-600 uppercase">[CENA]</p>
-                                        <p>{el.text}</p>
+                                        <EditableElement
+                                           text = {el.text}
+                                           onChange={ (newText) => updateElementText(panel.id, index, newText) }
+                                        />
                                     </>
                                 )}
 
                                   {el.type === "action" && (
                                     <>
                                         <p className="font-bold text-gray-600 uppercase">[AÇÂO]</p>
-                                        <p>{el.text}</p>
+                                        <EditableElement
+                                           text = {el.text}
+                                           onChange={ (newText) => updateElementText(panel.id, index, newText) }
+                                        />
                                     </>
                                 )}
 
                                   {el.type === "dialogue" && (
-                                    <>
-                                        <p className="font-bold text-gray-600 uppercase">
-                                            [DIÁLOGO - {el.character}]
-                                        </p>
-                                        <p>{el.text}</p>
-                                    </>
+                                    <DialogueElement 
+                                      character= {el.character}
+                                      text= {el.text}
+                                      onCharacterChange={(newName) => 
+                                        updateDialogueCharacter(panel.id, index, newName)
+                                      }
+                                      onTextChange={(newText) => 
+                                        updateElementText(panel.id, index, newText)
+                                      }
+                                    />
                                 )}
                                   {el.type === "sfx" && (
                                     <>
                                         <p className="font-bold text-gray-600 uppercase">[SFX]</p>
-                                        <p>{el.text}</p>
+                                        <EditableElement
+                                           text = {el.text}
+                                           onChange={ (newText) => updateElementText(panel.id, index, newText) }
+                                        />
                                     </>
                                 )}
 
