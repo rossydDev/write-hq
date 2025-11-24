@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WriteHQ
 
-## Getting Started
+WriteHQ é um editor moderno de roteiros para HQ, inspirado em ferramentas como WriterDuet e Scrite.  
+O objetivo é permitir que roteiristas criem páginas, quadros e elementos narrativos com clareza, organização e foco total na experiência de escrita — especialmente para artistas visuais.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Funcionalidades (em desenvolvimento)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Sidebar para navegação entre páginas  
+- Criação dinâmica de páginas e quadros  
+- Elementos narrativos dentro do quadro:
+  - Cena
+  - Ação (descrição + narração unificadas)
+  - Diálogo
+  - SFX
+- Interface limpa com área de escrita branca e painel lateral escuro  
+- Estrutura baseada no formato profissional de roteiro para quadrinhos  
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🧠 Objetivo do Projeto
 
-## Learn More
+O WriteHQ foi criado para oferecer uma alternativa gratuita e personalizável ao WriterDuet, com foco em:
 
-To learn more about Next.js, take a look at the following resources:
+- Escrita visual clara para ilustradores  
+- Organização narrativa por quadros  
+- Exportações profissionais (futuro)  
+- Sincronização com GitHub para versionamento de roteiros (futuro)  
+- Atalhos de teclado e toolbar avançada (futuro)  
+- Editor de texto baseado em TipTap (futuro)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📦 Tecnologias
 
-## Deploy on Vercel
+- **Next.js 14**
+- **React**
+- **TypeScript**
+- **TailwindCSS**
+- **TipTap (em breve)**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
